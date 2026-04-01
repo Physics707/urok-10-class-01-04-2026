@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магнитное поле проводников с током</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #space-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(15, 25, 60, 0.8);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(100, 200, 255, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #64b5f6, #42a5f5, #2196f3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section {
+            background: rgba(15, 25, 60, 0.7);
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.3);
+        }
+
+        h2 {
+            color: #64b5f6;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid rgba(100, 181, 246, 0.5);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #90caf9;
+            margin: 20px 0 10px;
+            font-size: 1.3em;
+        }
+
+        .question {
+            background: rgba(33, 150, 243, 0.1);
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .question:hover {
+            background: rgba(33, 150, 243, 0.2);
+        }
+
+        .answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            padding: 0 15px;
+        }
+
+        .answer.active {
+            max-height: 500px;
+            padding: 15px;
+        }
+
+        .formula {
+            background: rgba(66, 165, 245, 0.15);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-size: 1.3em;
+            text-align: center;
+            border: 2px solid rgba(100, 181, 246, 0.3);
+            font-family: 'Courier New', monospace;
+        }
+
+        .visualization {
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 2px solid rgba(100, 181, 246, 0.3);
+        }
+
+        .task {
+            background: rgba(156, 39, 176, 0.15);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 5px solid #9c27b0;
+        }
+
+        .solution {
+            background: rgba(76, 175, 80, 0.15);
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .solution.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button {
+            background: linear-gradient(45deg, #2196f3, #42a5f5);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.5);
+        }
+
+        .interactive-demo {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .slider-container {
+            margin: 15px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .value-display {
+            color: #64b5f6;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+
+        .highlight {
+            color: #ffd54f;
+            font-weight: bold;
+        }
+
+        ul {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="space-canvas"></canvas>
+    
+    <div class="container">
+        <header>
+            <h1>⚡ Магнитное поле проводников с током ⚡</h1>
+            <p>Взаимодействие проводников с током. Опыты Ампера</p>
+        </header>
+
+        <div class="section">
+            <h2>📚 Теоретические вопросы</h2>
+            
+            <div class="question" onclick="toggleAnswer(this)">
+                <strong>❓ Каким образом можно создать магнитное поле?</strong>
+                <div class="answer">
+                    <p>Магнитное поле можно создать:</p>
+                    <ul>
+                        <li>С помощью <span class="highlight">постоянных магнитов</span></li>
+                        <li>С помощью <span class="highlight">проводников с электрическим током</span></li>
+                        <li>С помощью <span class="highlight">движущихся заряженных частиц</span></li>
+                    </ul>
+                    <p>Наиболее практичный способ - пропускание электрического тока через проводник.</p>
+                </div>
+            </div>
+
+            <div class="question" onclick="toggleAnswer(this)">
+                <strong>❓ Как взаимодействуют проводники с током?</strong>
+                <div class="answer">
+                    <p><span class="highlight">Опыты Ампера</span> показали:</p>
+                    <ul>
+                        <li>Проводники с токами, текущими в <span class="highlight">одном направлении</span>, притягиваются</li>
+                        <li>Проводники с токами, текущими в <span class="highlight">противоположных направлениях</span>, отталкиваются</li>
+                        <li>Сила взаимодействия зависит от силы тока и расстояния между проводниками</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="question" onclick="toggleAnswer(this)">
+                <strong>❓ Как изображают магнитное поле?</strong>
+                <div class="answer">
+                    <p>Магнитное поле изображают с помощью <span class="highlight">линий магнитной индукции</span>:</p>
+                    <ul>
+                        <li>Линии замкнуты и не пересекаются</li>
+                        <li>Направление линий - от северного полюса к южному</li>
+                        <li>Густота линий показывает силу поля</li>
+                        <li>Для прямого проводника - концентрические окружности</li>
+                        <li>Для кругового витка - похожи на линии магнита</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="question" onclick="toggleAnswer(this)">
+                <strong>❓ Что определяют по правилу буравчика?</strong>
+                <div class="answer">
+                    <p><span class="highlight">Правило буравчика (правой руки)</span> определяет:</p>
+                    <ul>
+                        <li><strong>Направление линий магнитной индукции</strong> вокруг проводника с током</li>
+                        <li>Если направление поступательного движения буравчика совпадает с направлением тока, то направление вращения ручки показывает направление линий магнитной индукции</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="question" onclick="toggleAnswer(this)">
+                <strong>❓ Как магнитная индукция поля проводника с током зависит от силы тока?</strong>
+                <div class="answer">
+                    <p>Магнитная индукция <span class="highlight">прямо пропорциональна силе тока</span>:</p>
+                    <ul>
+                        <li>B ~ I (при увеличении тока в 2 раза, индукция увеличивается в 2 раза)</li>
+                        <li>Также зависит от расстояния до проводника (обратно пропорционально)</li>
+                        <li>Зависит от магнитной проницаемости среды</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="question" onclick="toggleAnswer(this)">
+                <strong>❓ В чем заключается гипотеза Ампера?</strong>
+                <div class="answer">
+                    <p><span class="highlight">Гипотеза Ампера</span> (1820 г.):</p>
+                    <ul>
+                        <li>Магнитные свойства любого тела определяются <span class="highlight">замкнутыми электрическими токами</span> внутри него</li>
+                        <li>В атомах и молекулах циркулируют элементарные токи (движение электронов)</li>
+                        <li>Если эти токи ориентированы хаотично - тело не намагничено</li>
+                        <li>Если токи ориентированы упорядоченно - тело намагничено</li>
+                        <li>Эта гипотеза объясняет природу магнетизма на микроуровне</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📐 Основные формулы</h2>
+            
+            <h3>1. Магнитная индукция бесконечно длинного прямого проводника</h3>
+            <div class="formula">
+                B = μ₀I / (2πa)
+            </div>
+            <p><strong>где:</strong></p>
+            <ul>
+                <li>B - магнитная индукция (Тл)</li>
+                <li>μ₀ = 4π×10⁻⁷ Тл·м/А - магнитная постоянная</li>
+                <li>I - сила тока (А)</li>
+                <li>a - расстояние от проводника (м)</li>
+            </ul>
+
+            <h3>2. Магнитная индукция в центре кругового витка</h3>
+            <div class="formula">
+                B = μ₀I / (2R)
+            </div>
+            <p><strong>где:</strong></p>
+            <ul>
+                <li>R - радиус витка (м)</li>
+            </ul>
+
+            <h3>3. Магнитная индукция соленоида</h3>
+            <div class="formula">
+                B = μ₀IN / l
+            </div>
+            <p><strong>где:</strong></p>
+            <ul>
+                <li>N - число витков</li>
+                <li>l - длина соленоида (м)</li>
+            </ul>
+
+            <h3>4. Магнитная индукция соленоида (через плотность витков)</h3>
+            <div class="formula">
+                B = μ₀nI
+            </div>
+            <p><strong>где:</strong></p>
+            <ul>
+                <li>n = N/l - число витков на единицу длины (м⁻¹)</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🎮 Интерактивная визуализация</h2>
+            <div class="interactive-demo">
+                <h3>Магнитное поле прямого проводника</h3>
+                <canvas id="wire-canvas" class="visualization"></canvas>
+                <div class="slider-container">
+                    <label>Сила тока: <span id="current-value" class="value-display">5 А</span></label>
+                    <input type="range" id="current-slider" min="1" max="10" value="5" step="0.5">
+                </div>
+                <div class="value-display">
+                    Магнитная индукция на расстоянии 0.1 м: <span id="b-value">10.0</span> мкТл
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📝 Задачи с решениями</h2>
+
+            <div class="task">
+                <h3>Задача 1: Прямой проводник</h3>
+                <p><strong>Условие:</strong> По длинному прямому проводнику течет ток силой 10 А. Определите магнитную индукцию поля на расстоянии 5 см от проводника.</p>
+                <button onclick="toggleSolution('sol1')">Показать решение</button>
+                <div id="sol1" class="solution">
+                    <p><strong>Дано:</strong></p>
+                    <ul>
+                        <li>I = 10 А</li>
+                        <li>a = 5 см = 0,05 м</li>
+                        <li>μ₀ = 4π×10⁻⁷ Тл·м/А</li>
+                    </ul>
+                    <p><strong>Найти:</strong> B - ?</p>
+                    <p><strong>Решение:</strong></p>
+                    <p>Используем формулу: <span class="highlight">B = μ₀I / (2πa)</span></p>
+                    <p>B = (4π×10⁻⁷ × 10) / (2π × 0,05)</p>
+                    <p>B = (4×10⁻⁶) / (0,1)</p>
+                    <p>B = 4×10⁻⁵ Тл = <span class="highlight">40 мкТл</span></p>
+                    <p><strong>Ответ:</strong> B = 40 мкТл</p>
+                </div>
+            </div>
+
+            <div class="task">
+                <h3>Задача 2: Круговой виток</h3>
+                <p><strong>Условие:</strong> Определите магнитную индукцию в центре кругового витка радиусом 10 см, по которому течет ток 2 А.</p>
+                <button onclick="toggleSolution('sol2')">Показать решение</button>
+                <div id="sol2" class="solution">
+                    <p><strong>Дано:</strong></p>
+                    <ul>
+                        <li>I = 2 А</li>
+                        <li>R = 10 см = 0,1 м</li>
+                        <li>μ₀ = 4π×10⁻⁷ Тл·м/А</li>
+                    </ul>
+                    <p><strong>Найти:</strong> B - ?</p>
+                    <p><strong>Решение:</strong></p>
+                    <p>Используем формулу: <span class="highlight">B = μ₀I / (2R)</span></p>
+                    <p>B = (4π×10⁻⁷ × 2) / (2 × 0,1)</p>
+                    <p>B = (8π×10⁻⁷) / 0,2</p>
+                    <p>B = 4π×10⁻⁶ ≈ 12,56×10⁻⁶ Тл = <span class="highlight">12,56 мкТл</span></p>
+                    <p><strong>Ответ:</strong> B ≈ 12,6 мкТл</p>
+                </div>
+            </div>
+
+            <div class="task">
+                <h3>Задача 3: Соленоид</h3>
+                <p><strong>Условие:</strong> Соленоид длиной 50 см содержит 1000 витков. По нему течет ток 0,5 А. Найдите магнитную индукцию внутри соленоида.</p>
+                <button onclick="toggleSolution('sol3')">Показать решение</button>
+                <div id="sol3" class="solution">
+                    <p><strong>Дано:</strong></p>
+                    <ul>
+                        <li>l = 50 см = 0,5 м</li>
+                        <li>N = 1000 витков</li>
+                        <li>I = 0,5 А</li>
+                        <li>μ₀ = 4π×10⁻⁷ Тл·м/А</li>
+                    </ul>
+                    <p><strong>Найти:</strong> B - ?</p>
+                    <p><strong>Решение:</strong></p>
+                    <p>Используем формулу: <span class="highlight">B = μ₀IN / l</span></p>
+                    <p>B = (4π×10⁻⁷ × 0,5 × 1000) / 0,5</p>
+                    <p>B = (4π×10⁻⁷ × 1000)</p>
+                    <p>B = 4π×10⁻⁴ ≈ 12,56×10⁻⁴ Тл = <span class="highlight">1,256 мТл</span></p>
+                    <p><strong>Ответ:</strong> B ≈ 1,26 мТл</p>
+                </div>
+            </div>
+
+            <div class="task">
+                <h3>Задача 4: Плотность витков соленоида</h3>
+                <p><strong>Условие:</strong> Соленоид имеет плотность намотки 2000 витков на метр. По нему течет ток 0,3 А. Определите магнитную индукцию внутри соленоида.</p>
+                <button onclick="toggleSolution('sol4')">Показать решение</button>
+                <div id="sol4" class="solution">
+                    <p><strong>Дано:</strong></p>
+                    <ul>
+                        <li>n = 2000 м⁻¹</li>
+                        <li>I = 0,3 А</li>
+                        <li>μ₀ = 4π×10⁻⁷ Тл·м/А</li>
+                    </ul>
+                    <p><strong>Найти:</strong> B - ?</p>
+                    <p><strong>Решение:</strong></p>
+                    <p>Используем формулу: <span class="highlight">B = μ₀nI</span></p>
+                    <p>B = 4π×10⁻⁷ × 2000 × 0,3</p>
+                    <p>B = 4π×10⁻⁷ × 600</p>
+                    <p>B = 2400π×10⁻⁷ ≈ 7,54×10⁻⁴ Тл = <span class="highlight">0,754 мТл</span></p>
+                    <p><strong>Ответ:</strong> B ≈ 0,75 мТл</p>
+                </div>
+            </div>
+
+            <div class="task">
+                <h3>Задача 5: Сравнение полей</h3>
+                <p><strong>Условие:</strong> Во сколько раз магнитная индукция поля прямого проводника с током 8 А на расстоянии 4 см больше, чем на расстоянии 8 см?</p>
+                <button onclick="toggleSolution('sol5')">Показать решение</button>
+                <div id="sol5" class="solution">
+                    <p><strong>Дано:</strong></p>
+                    <ul>
+                        <li>I = 8 А</li>
+                        <li>a₁ = 4 см = 0,04 м</li>
+                        <li>a₂ = 8 см = 0,08 м</li>
+                    </ul>
+                    <p><strong>Найти:</strong> B₁/B₂ - ?</p>
+                    <p><strong>Решение:</strong></p>
+                    <p>Используем формулу: <span class="highlight">B = μ₀I / (2πa)</span></p>
+                    <p>B₁ = μ₀I / (2πa₁)</p>
+                    <p>B₂ = μ₀I / (2πa₂)</p>
+                    <p>B₁/B₂ = [μ₀I / (2πa₁)] / [μ₀I / (2πa₂)] = a₂/a₁</p>
+                    <p>B₁/B₂ = 0,08 / 0,04 = <span class="highlight">2</span></p>
+                    <p><strong>Объяснение:</strong> Магнитная индукция обратно пропорциональна расстоянию. При уменьшении расстояния в 2 раза индукция увеличивается в 2 раза.</p>
+                    <p><strong>Ответ:</strong> в 2 раза</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Выводы</h2>
+            <ul>
+                <li>Магнитное поле создается движущимися зарядами и электрическим током</li>
+                <li>Проводники с током взаимодействуют через магнитное поле</li>
+                <li>Направление линий магнитной индукции определяется правилом буравчика</li>
+                <li>Магнитная индукция прямо пропорциональна силе тока</li>
+                <li>Гипотеза Ампера объясняет природу магнетизма на атомном уровне</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Космическая анимация фона
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const stars = [];
+        const numStars = 200;
+
+        for (let i = 0; i < numStars; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2,
+                speed: Math.random() * 0.5 + 0.1,
+                opacity: Math.random()
+            });
+        }
+
+        function animateSpace() {
+            ctx.fillStyle = 'rgba(10, 14, 39, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                ctx.fill();
+
+                star.y += star.speed;
+                star.opacity = Math.sin(Date.now() * 0.001 + star.x) * 0.5 + 0.5;
+
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+
+            requestAnimationFrame(animateSpace);
+        }
+
+        animateSpace();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Интерактивная визуализация магнитного поля
+        const wireCanvas = document.getElementById('wire-canvas');
+        const wireCtx = wireCanvas.getContext('2d');
+        wireCanvas.width = wireCanvas.offsetWidth;
+        wireCanvas.height = wireCanvas.offsetHeight;
+
+        const currentSlider = document.getElementById('current-slider');
+        const currentValue = document.getElementById('current-value');
+        const bValue = document.getElementById('b-value');
+
+        function drawMagneticField(current) {
+            wireCtx.fillStyle = '#0a0e27';
+            wireCtx.fillRect(0, 0, wireCanvas.width, wireCanvas.height);
+
+            const centerX = wireCanvas.width / 2;
+            const centerY = wireCanvas.height / 2;
+
+            // Рисуем проводник
+            wireCtx.fillStyle = '#ffd54f';
+            wireCtx.beginPath();
+            wireCtx.arc(centerX, centerY, 10, 0, Math.PI * 2);
+            wireCtx.fill();
+
+            // Рисуем стрелку тока
+            wireCtx.fillStyle = '#fff';
+            wireCtx.font = '20px Arial';
+            wireCtx.fillText('⊙', centerX - 7, centerY + 7);
+
+            // Рисуем линии магнитного поля
+            const numCircles = 8;
+            for (let i = 1; i <= numCircles; i++) {
+                const radius = 20 + i * 25;
+                const intensity = current / 10;
+                
+                wireCtx.strokeStyle = `rgba(100, 181, 246, ${intensity * (1 - i / numCircles)})`;
+                wireCtx.lineWidth = 2;
+                wireCtx.beginPath();
+                wireCtx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                wireCtx.stroke();
+
+                // Рисуем стрелки направления
+                const angle = (Date.now() / 1000 + i) % (Math.PI * 2);
+                const arrowX = centerX + radius * Math.cos(angle);
+                const arrowY = centerY + radius * Math.sin(angle);
+                
+                wireCtx.save();
+                wireCtx.translate(arrowX, arrowY);
+                wireCtx.rotate(angle + Math.PI / 2);
+                wireCtx.fillStyle = `rgba(100, 181, 246, ${intensity})`;
+                wireCtx.beginPath();
+                wireCtx.moveTo(0, -5);
+                wireCtx.lineTo(5, 5);
+                wireCtx.lineTo(-5, 5);
+                wireCtx.fill();
+                wireCtx.restore();
+            }
+
+            // Вычисляем и отображаем магнитную индукцию
+            const mu0 = 4 * Math.PI * 1e-7;
+            const distance = 0.1; // 10 см
+            const B = (mu0 * current) / (2 * Math.PI * distance);
+            const B_microTesla = (B * 1e6).toFixed(1);
+            
+            bValue.textContent = B_microTesla;
+        }
+
+        currentSlider.addEventListener('input', (e) => {
+            const current = parseFloat(e.target.value);
+            currentValue.textContent = `${current} А`;
+            drawMagneticField(current);
+        });
+
+        // Начальная отрисовка
+        drawMagneticField(5);
+
+        // Анимация поля
+        setInterval(() => {
+            const current = parseFloat(currentSlider.value);
+            drawMagneticField(current);
+        }, 50);
+
+               // Функции для интерактивности
+        function toggleAnswer(element) {
+            const answer = element.querySelector('.answer');
+            answer.classList.toggle('active');
+        }
+
+        function toggleSolution(id) {
+            const solution = document.getElementById(id);
+            solution.classList.toggle('show');
+        }
+    </script>
+    
+</body>
+</html>
